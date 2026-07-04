@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Course Scheduler - Kahn's Algorithm</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="logo-icon">📚</div>
+  <h1>Course Scheduler <span>— Kahn's Algorithm / Topological Sort</span></h1>
+</header>
+
+<!-- ═══════════ APP ═══════════ -->
+<div class="app">
+
+  <!-- ════════════════════════════
+       LEFT PANEL
+  ════════════════════════════ -->
+  <div class="left-panel">
+    <div class="panel-tabs">
+      <button class="ptab active" onclick="switchTab('courses')" id="tab-courses">📋 Courses</button>
+      <button class="ptab" onclick="switchTab('prereqs')" id="tab-prereqs">🔗 Prerequisites</button>
+    </div>
+
+    <!-- ── COURSES TAB ── -->
+    <div id="pane-courses" class="panel-body">
+      <div>
+        <div class="sec-label">Add a Course</div>
+        <div class="input-row">
+          <input type="text" id="courseIdInput" placeholder="Course ID  e.g. CS101" maxlength="20"
+                 onkeydown="if(event.key==='Enter') addCourse()" />
+          <input type="text" id="courseNameInput" placeholder="Name  e.g. Data Structures" maxlength="40"
+                 onkeydown="if(event.key==='Enter') addCourse()" />
+        </div>
+        <div style="margin-top:8px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="addCourse()" style="flex:1;">+ Add Course</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadDemo()" title="Load sample CS curriculum">Demo</button>
+        </div>
+        <div id="courseErr" style="margin-top:8px;display:none;"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="flex:1;">
+        <div class="sec-label" id="courseCountLabel">Courses (0)</div>
+        <div class="chip-list" id="chipList">
+          <span class="empty-hint">No courses yet. Add one above.</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button class="btn btn-green btn-full" onclick="runScheduler()">▶ Generate Schedule</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()" title="Clear everything">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- ── PREREQS TAB ── -->
+    <div id="pane-prereqs" class="panel-body" style="display:none;">
+      <div>
+        <div class="sec-label">Add Prerequisite Relationship</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">
+          "Before" must be completed before "After" can be taken.
+        </div>
+        <div class="input-row" style="margin-bottom:8px;">
+          <select id="selBefore" style="flex:1;">
+            <option value="">— Before (prerequisite) —</option>
+          </select>
+        </div>
+        <div style="text-align:center; color:var(--accent2); font-size:1.2rem; margin: 2px 0;">↓</div>
+        <div class="input-row" style="margin-top:6px;">
+          <select id="selAfter" style="flex:1;">
+            <option value="">— After (dependent) —</option>
+          </select>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary btn-full" onclick="addPrereq()">+ Add Prerequisite</button>
+        </div>
+        <div id="prereqErr" style="margin-top:8px;display:none;"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="flex:1; overflow-y:auto;">
+        <div class="sec-label" id="prereqCountLabel">Prerequisites (0)</div>
+        <div id="prereqList">
+          <span class="empty-hint">No prerequisites defined yet.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       RIGHT PANEL
+  ════════════════════════════ -->
+  <div class="right-panel">
+    <div class="viz-header">
+      <div class="viz-title">Visualization &amp; Results</div>
+      <div class="viz-actions">
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <div class="stat-num" id="statV">0</div>
+            <div class="stat-lbl">Courses</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num" id="statE">0</div>
+            <div class="stat-lbl">Prereqs</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num" id="statC">—</div>
+            <div class="stat-lbl">Cycle?</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="runScheduler()">▶ Schedule</button>
+      </div>
+    </div>
+
+    <div class="viz-body">
+      <!-- Result -->
+      <div class="result-box">
+        <div class="result-header">
+          <span>Schedule Result</span>
+          <span id="resultBadge" class="status-badge badge-neutral">Not run</span>
+        </div>
+        <div class="result-body" id="resultBody">
+          <span style="color:var(--dim);font-size:0.82rem;">Add courses and prerequisites, then click ▶ Generate Schedule.</span>
+        </div>
+      </div>
+
+      <!-- Graph -->
+      <div class="graph-wrap" id="graphWrap">
+        <div class="graph-empty" id="graphEmpty">
+          <div class="icon">🕸</div>
+          <p>Your prerequisite graph will appear here</p>
+        </div>
+        <svg id="graphSvg" style="display:none;"></svg>
+      </div>
+
+      <!-- Trace -->
+      <div class="trace-box">
+        <div class="trace-header">⚙ Kahn's Algorithm Trace</div>
+        <div class="trace-body" id="traceBody">
+          <span style="color:var(--dim);">Run the scheduler to see the step-by-step BFS trace here.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
